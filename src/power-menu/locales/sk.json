@@ -3,6 +3,7 @@
   "Makes the HyperOS and OnePlus power menus usable with one swipe of one finger, in the directions each menu gives. HyperOS: swipe up to power off, or down to restart. OnePlus: swipe up to restart, or down to power off. Both are also in the Actions menu of the slider.": "Sprístupní vypínacie menu HyperOS a OnePlus jedným potiahnutím jedným prstom, v smeroch podľa každého menu. HyperOS: potiahnutie hore telefón vypne, dole reštartuje. OnePlus: potiahnutie hore reštartuje, dole vypne. Obe sú aj v Akciách posuvníka.",
   "Swipe up: power off on HyperOS, restart on OnePlus": "Potiahnutie hore: v HyperOS vypne, v OnePlus reštartuje",
   "Swipe down: restart on HyperOS, power off on OnePlus": "Potiahnutie dole: v HyperOS reštartuje, v OnePlus vypne",
+  "The swipe failed. Try again.": "Potiahnutie sa nepodarilo. Skús to znova.",
   "Powering off": "Vypínam",
   "Restarting": "Reštartujem",
   "Power menu. Swipe up to power off, or down to restart.": "Vypínacie menu. Potiahni hore na vypnutie, dole na reštart.",

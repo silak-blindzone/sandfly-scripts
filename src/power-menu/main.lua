@@ -1,7 +1,7 @@
 local manifest = {
   id = 'power-menu',
   name = 'Power menu',
-  version = '3.0',
+  version = '3.1',
   author = 'Silak',
   description = 'Makes the HyperOS and OnePlus power menus usable with one swipe of one finger, in the directions each menu gives. HyperOS: swipe up to power off, or down to restart. OnePlus: swipe up to restart, or down to power off. Both are also in the Actions menu of the slider.',
   minApiVersion = 5,
@@ -122,8 +122,11 @@ local function drag(slider, powerOff)
   -- At once and fast: a finger touching the screen during the drag would cancel it and close
   -- the menu.
   local ok = sf.touch.swipe(x, y, x, target, slider.oneplus and 400 or 250)
-  sf.speak(powerOff and tr('Powering off') or tr('Restarting'), { interrupt = true })
-  return ok
+  if ok then
+    sf.speak(powerOff and tr('Powering off') or tr('Restarting'), { interrupt = true })
+  else
+    sf.speak(tr('The swipe failed. Try again.'), { interrupt = true })
+  end
 end
 
 -- One swipe, in the directions each menu gives. HyperOS: up powers off and down restarts.
