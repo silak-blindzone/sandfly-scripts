@@ -1,7 +1,7 @@
 local manifest = {
   id = 'page-flip',
   name = 'Page by page',
-  version = '1.2',
+  version = '1.3',
   author = 'Silak',
   description = 'Moves through a long list a screen at a time, as Jieshuo does: scrolls the list that focus is in a page forward or back, and focuses the first new item, which is then read. Assign the two commands to gestures in SandFly\'s gesture settings.',
   minApiVersion = 6,
@@ -188,7 +188,12 @@ local function flip(forward)
   for _, row in ipairs(rows(list)) do before[key(row)] = true end
   local start = firstRow(list)
 
-  local moved = forward and list:scrollForward() or list:scrollBackward()
+  local moved
+  if forward then
+    moved = list:scrollForward()
+  else
+    moved = list:scrollBackward()
+  end
   if not moved then
     toEdge(list, forward)
     return
