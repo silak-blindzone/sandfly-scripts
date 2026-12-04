@@ -1,6 +1,7 @@
 {
   "Telegram voice message": "Telegram hlasovka",
   "Record or send a voice message": "Nahrať alebo odoslať hlasovku",
+  "Could not send the recording": "Nahrávku sa nepodarilo odoslať",
   "Could not start recording": "Nahrávanie sa nepodarilo spustiť",
   "The recording didn't lock": "Nahrávanie sa nezamklo",
   "This works in a chat, where the message field is shown": "Funguje to v rozhovore, kde je pole na správu",
