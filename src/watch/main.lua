@@ -1,7 +1,7 @@
 local manifest = {
   id = 'watch',
   name = 'Watch',
-  version = '4.1',
+  version = '4.2',
   author = 'Silak',
   description = 'Tells the time by vibration: a long vibration is a ten, a short one a unit, and a weak short one a zero, with a longer pause between hours and minutes. In Haptic taps mode it taps instead: a long vibration is a ten, a tap a unit and a light tap a zero, using the best haptics the phone has, and plain vibrations on a phone without them. It vibrates through Android directly, so it works with SandFly\'s vibration off. The taps, lengths, pauses, speed and strength can be changed in its settings. The command Time when locked, a command when unlocked tells the time on the lock screen and runs the SandFly command chosen in When unlocked otherwise, such as Lock or unlock touch. Ported from a Jieshuo plugin.',
   minApiVersion = 7,
@@ -79,7 +79,7 @@ local TAP_LENGTH = 30
 -- The gap between the two taps of a double tap made of single primitives.
 local DOUBLE_GAP = 70
 
-local TalkBackService = java.import('com.google.android.accessibility.talkback.TalkBackService')
+local SandFlyService = java.import('io.github.aaron_gh.sandfly.screenreader.SandFlyService')
 local VibrationEffect = java.import('android.os.VibrationEffect')
 local Composition = java.import('android.os.VibrationEffect$Composition')
 local Vibrator = java.import('android.os.Vibrator')
@@ -110,7 +110,7 @@ end
 
 -- Android's vibrator, outside SandFly's vibration setting.
 local function vibrator()
-  local context = TalkBackService:getInstance()
+  local context = SandFlyService:getInstance()
   if context == nil then return nil end
   local v = context:getSystemService('vibrator')
   if v == nil or not v:hasVibrator() then return nil end
@@ -276,7 +276,7 @@ end
 
 -- Whether the phone is locked or its screen is off, when the time is told instead of the command.
 local function isLocked()
-  local context = TalkBackService:getInstance()
+  local context = SandFlyService:getInstance()
   if context == nil then return true end
   local power = context:getSystemService('power')
   if power ~= nil and not power:isInteractive() then return true end

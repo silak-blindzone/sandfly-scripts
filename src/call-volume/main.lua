@@ -1,7 +1,7 @@
 local manifest = {
   id = 'call-volume',
   name = 'Call volume fix',
-  version = '1.2',
+  version = '1.3',
   author = 'Silak',
   description = 'For Bluetooth headphones, where the speech of the screen reader can turn very quiet until the volume is moved up and back, in calls or right after the headphones connect. A few seconds after a call starts on Bluetooth, it moves the call volume up and back itself and says so. The command Fix quiet speech, in the SandFly menu, does the same at any time: in a call it moves the call volume, otherwise the volume of the screen reader. Before and after each fix, when a call starts, ends or moves to or from Bluetooth, and when Bluetooth headphones connect or disconnect, it writes the state of the sound to its log, so that the cause can be found.',
   minApiVersion = 5,
@@ -19,7 +19,7 @@ local manifest = {
 
 local tr = sf._
 
-local TalkBackService = java.import('com.google.android.accessibility.talkback.TalkBackService')
+local SandFlyService = java.import('io.github.aaron_gh.sandfly.screenreader.SandFlyService')
 local JavaArray = java.import('java.lang.reflect.Array')
 
 -- How often the state of the sound is checked, in milliseconds.
@@ -58,7 +58,7 @@ local BLUETOOTH_CALL = { [7] = true, [26] = true }
 local BLUETOOTH_OUTPUT = { [7] = true, [8] = true, [26] = true, [27] = true, [30] = true }
 
 local function audio()
-  local context = TalkBackService:getInstance()
+  local context = SandFlyService:getInstance()
   if context == nil then return nil end
   return context:getSystemService('audio')
 end

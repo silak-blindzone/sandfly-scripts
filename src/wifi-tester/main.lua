@@ -1,7 +1,7 @@
 local manifest = {
   id = 'wifi-tester',
   name = 'Wi-Fi tester',
-  version = '1.0',
+  version = '1.1',
   author = 'Silak',
   description = 'Plays a tone whose pitch follows the Wi-Fi signal, low for weak and high for strong, so you can walk around and find the best spot. It says the network, signal and band when it starts and the best signal when it stops. Run the command again to stop early. Ported from a Jieshuo plugin.',
   minApiVersion = 4,
@@ -42,11 +42,11 @@ local TICK_MS = 150
 -- Below this the signal is treated as none, as Android reports -127 when it has no value.
 local NO_SIGNAL = -120
 
-local TalkBackService = java.import('com.google.android.accessibility.talkback.TalkBackService')
+local SandFlyService = java.import('io.github.aaron_gh.sandfly.screenreader.SandFlyService')
 local WifiManager = java.import('android.net.wifi.WifiManager')
 
 local function wifiManager()
-  local context = TalkBackService:getInstance()
+  local context = SandFlyService:getInstance()
   if context == nil then return nil end
   return context:getApplicationContext():getSystemService('wifi')
 end

@@ -1,7 +1,7 @@
 local manifest = {
   id = 'chatgpt-access',
   name = 'Accessible ChatGPT',
-  version = '2.3',
+  version = '2.4',
   author = 'Silak',
   description = 'ChatGPT with a screen reader: reads a whole answer at once in a window you can read by line, word and character, skips the buttons under an answer when swiping and puts them in its Actions menu, says You before your messages, describes or reads the text of pictures in the conversation, pages through the conversation, announces a finished answer and names the message field.',
   minApiVersion = 5,
@@ -182,11 +182,11 @@ local function openTextSelection(copy)
   return false
 end
 
-local TalkBackService = java.import('com.google.android.accessibility.talkback.TalkBackService')
+local SandFlyService = java.import('io.github.aaron_gh.sandfly.screenreader.SandFlyService')
 local BuildVersion = java.import('android.os.Build$VERSION')
 
 local function copiedAnswer(button)
-  local clipboard = TalkBackService:getInstance():getSystemService('clipboard')
+  local clipboard = SandFlyService:getInstance():getSystemService('clipboard')
   local before = clipboard:getPrimaryClip()
   if needsTextSelection(before) or (before == nil and (clipboard:hasPrimaryClip() or BuildVersion.SDK_INT < 28)) then
     if not openTextSelection(button) then
