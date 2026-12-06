@@ -1,7 +1,7 @@
 local manifest = {
   id = 'telegram-voice',
   name = 'Telegram voice message',
-  version = '2.3',
+  version = '2.4',
   author = 'Silak',
   description = 'In a Telegram chat, the first gesture starts and locks a voice message, and the second sends it. While the recording starts, SandFly is muted and touch is locked, so that nothing ends up in the message and a stray touch can\'t cancel it. It finds the buttons by their place on the screen, so it works in any language.',
   minApiVersion = 6,
@@ -71,15 +71,11 @@ end
 
 -- While a locked recording runs, the message field is gone and an item covers the spot where
 -- the microphone was: Send.
-local function findRecordingButton(mic, x, y)
-  if messageField() ~= nil then return nil end
+local micX, micY = nil, nil
+local function sendButton()
+  if micX == nil or messageField() ~= nil then return nil end
   for _, it in ipairs(sf.screen.findAll({ visible = true }, 200)) do
-    if it.windowId == mic.windowId and it.enabled and contains(it, x, y)
-        and ((it.text or '') ~= '' or (it.contentDescription or '') ~= '')
-        and (it.text ~= mic.text or it.contentDescription ~= mic.contentDescription) then
-      local cx, cy = center(it)
-      if contains(mic, cx, cy) then return it end
-    end
+    if (it.text ~= nil or it.contentDescription ~= nil) and contains(it, micX, micY) then return it end
   end
   return nil
 end
@@ -136,11 +132,8 @@ local function unmuteAfterFocusJump(before, ms, lockedAfter)
   unmute()
 end
 
--- Only the Send item seen when the recording locked can be used by the next command.
-local recordedSend
-local starting = false
 local function startRecording(mic)
-  local micX, micY = center(mic)
+  micX, micY = center(mic)
   local before = focusKey(sf.screen.focused())
   local start = sf.clock()
   lock = sf.touch.lock(6000)
@@ -160,8 +153,7 @@ local function startRecording(mic)
   end
   -- Waits until the recording is locked: the message field is gone and Send is in its place.
   for _ = 1, 30 do
-    recordedSend = findRecordingButton(mic, micX, micY)
-    if recordedSend ~= nil then
+    if sendButton() ~= nil then
       unmuteAfterFocusJump(before, AFTER_LOCK, sf.clock() - start)
       return
     end
@@ -171,43 +163,14 @@ local function startRecording(mic)
   sf.speak(tr('The recording didn\'t lock'), { interrupt = true })
 end
 
--- Android may remove or reuse the item if the recording ends outside the script.
-local function currentSend(original)
-  local root = sf.screen.root()
-  if root == nil or root.windowId ~= original.windowId or messageField() ~= nil then return nil end
-  local ok, item = pcall(original.refresh, original)
-  if ok and item ~= nil and item.visible and item.enabled and item.className == original.className
-      and item.text == original.text and item.contentDescription == original.contentDescription then
-    return item
-  end
-end
-
-local sending = false
-local function sendRecording(original)
-  local send = currentSend(original)
-  if send == nil then return false end
-  if send:click() then return true end
-  send = currentSend(original)
-  return send ~= nil and send:tap()
-end
-
 sf.onCommand('voice', function()
-  if sending then return end
-  local field = messageField()
-  if field ~= nil then recordedSend = nil end
-  if recordedSend ~= nil then
-    local original = recordedSend
-    recordedSend = nil
-    sending = true
-    local ok, sent = pcall(sendRecording, original)
-    sending = false
-    if not ok or not sent then
-      recordedSend = currentSend(original)
-      sf.speak(tr('Could not send the recording'), { interrupt = true })
-    end
+  -- A locked recording is running: send it.
+  local send = sendButton()
+  if send ~= nil then
+    if not send:click() then send:tap() end
     return
   end
-  if starting then return end
+  local field = messageField()
   if field == nil then
     sf.speak(tr('This works in a chat, where the message field is shown'), { interrupt = true })
     return
@@ -224,12 +187,5 @@ sf.onCommand('voice', function()
     sf.speak(tr('Could not find the voice message button'), { interrupt = true })
     return
   end
-  starting = true
-  local ok, err = pcall(startRecording, mic)
-  starting = false
-  if not ok then
-    recordedSend = nil
-    unmute()
-    error(err)
-  end
+  startRecording(mic)
 end)
