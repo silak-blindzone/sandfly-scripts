@@ -1,13 +1,13 @@
 local manifest = {
   id = 'chatgpt-access',
   name = 'Accessible ChatGPT',
-  version = '2.4',
+  version = '2.5',
   author = 'Silak',
   description = 'ChatGPT with a screen reader: reads a whole answer at once in a window you can read by line, word and character, skips the buttons under an answer when swiping and puts them in its Actions menu, says You before your messages, describes or reads the text of pictures in the conversation, pages through the conversation, announces a finished answer and names the message field.',
   minApiVersion = 5,
   testedApiVersion = 5,
   apps = { 'com.openai.chatgpt' },
-  permissions = { 'screen', 'speech', 'actions', 'input', 'dialogs', 'java' },
+  permissions = { 'screen', 'speech', 'actions', 'input', 'dialogs', 'clipboard' },
   settings = {
     { key = 'markYou', type = 'switch', title = 'Say You before your messages', default = true },
     { key = 'announceDone', type = 'switch', title = 'Announce a finished answer', default = true },
@@ -125,114 +125,25 @@ local function copyButtons(nodes)
   return list
 end
 
--- The name of a button in a row: its own description, or the text of an item inside it.
-local function buttonName(button)
-  if nonEmpty(button.contentDescription) then return button.contentDescription end
-  for _, inner in ipairs(button:findAll({ visible = true }, 5)) do
-    if nonEmpty(inner.contentDescription) then return inner.contentDescription end
-    if nonEmpty(inner.text) then return inner.text end
-  end
-  return nil
-end
-
--- An image can be a content URI whose read grant expires as soon as the clipboard changes.
--- Leave URI and intent clips in place and use ChatGPT's own text selection for those answers.
-local function needsTextSelection(clip)
-  if clip == nil then return false end
-  for i = 0, clip:getItemCount() - 1 do
-    local item = clip:getItemAt(i)
-    if item:getUri() ~= nil or item:getIntent() ~= nil then return true end
-  end
-  return false
-end
-
-local MORE = { ['More actions'] = true, ['Ďalšie akcie'] = true, ['Další akce'] = true }
-local SELECT_TEXT = { ['Select text'] = true, ['Select Text'] = true, ['Vybrať text'] = true, ['Vybrat text'] = true }
-
-local function chooseSelectText()
-  for _ = 1, 10 do
-    for _, item in ipairs(snapshot()) do
-      if SELECT_TEXT[item.text] or SELECT_TEXT[item.contentDescription] then
-        return item:click() or item:tap()
-      end
-    end
-    sf.sleep(100)
-  end
-  return false
-end
-
-local function openTextSelection(copy)
-  local nodes = snapshot()
-  for _, row in ipairs(actionRows(nodes)) do
-    if math.abs(row.top - top(copy)) <= 8 then
-      for _, button in ipairs(row.items) do
-        if MORE[buttonName(button)] and (button:click() or button:tap()) then
-          return chooseSelectText()
-        end
-      end
-    end
-  end
-  -- Some layouts expose the answer menu only through a long press on its text.
-  local texts = visibleTexts(nodes)
-  for i = #texts, 1, -1 do
-    if texts[i].bounds.bottom <= top(copy) then
-      return texts[i]:longClick() and chooseSelectText()
-    end
-  end
-  return false
-end
-
-local SandFlyService = java.import('io.github.aaron_gh.sandfly.screenreader.SandFlyService')
-local BuildVersion = java.import('android.os.Build$VERSION')
-
-local function copiedAnswer(button)
-  local clipboard = SandFlyService:getInstance():getSystemService('clipboard')
-  local before = clipboard:getPrimaryClip()
-  if needsTextSelection(before) or (before == nil and (clipboard:hasPrimaryClip() or BuildVersion.SDK_INT < 28)) then
-    if not openTextSelection(button) then
-      sf.speak(tr('Open Select text in the answer menu to read it with the clipboard unchanged.'), { interrupt = true })
-    end
-    return false
-  end
-
-  -- A new clipboard timestamp also detects copying the same answer twice, without a marker.
-  local previousTime = before and before:getDescription():getTimestamp()
-  if not button:click() and not button:tap() then return end
-  for _ = 1, 20 do
-    local description = clipboard:getPrimaryClipDescription()
-    if description ~= nil and description:getTimestamp() ~= previousTime then
-      local clip = clipboard:getPrimaryClip()
-      if clip == nil or clip:getDescription():getTimestamp() ~= description:getTimestamp()
-          or clip:getItemCount() ~= 1 or needsTextSelection(clip) then return end
-      local value = clip:getItemAt(0):getText()
-      if value == nil then return end
-      local text = tostring(value)
-      local current = clipboard:getPrimaryClipDescription()
-      if current == nil or current:getTimestamp() ~= description:getTimestamp() then return end
-      if before ~= nil then
-        clipboard:setPrimaryClip(before)
-      else
-        clipboard:clearPrimaryClip()
-      end
-      return text
-    end
-    sf.sleep(100)
-  end
-end
-
-local reading = false
+-- Copies an answer with its Copy button, shows it for reading, and puts the clipboard back.
 local function readAnswer(copy)
-  if reading then return end
   local button = copy
   if not button.clickable then
     local p = button:parent()
     if p ~= nil and p.clickable then button = p end
   end
-  reading = true
-  local ok, text = pcall(copiedAnswer, button)
-  reading = false
-  if ok and text == false then return end
-  if not ok or not nonEmpty(text) then
+  local before = sf.clipboard.get()
+  local marker = '\1sandfly\1'
+  sf.clipboard.set(marker)
+  if not button:click() then button:tap() end
+  local text
+  for _ = 1, 20 do
+    sf.sleep(100)
+    text = sf.clipboard.get()
+    if text ~= nil and text ~= marker then break end
+  end
+  sf.clipboard.set(before or '')
+  if text == nil or text == marker or text == '' then
     log('Copying the answer failed')
     sf.speak(tr('Could not read the answer'), { interrupt = true })
     return
@@ -375,6 +286,16 @@ local function rowBelow(node, nodes)
   local y = top(node)
   for _, row in ipairs(actionRows(nodes)) do
     if row.top >= y then return row end
+  end
+  return nil
+end
+
+-- The name of a button in a row: its own description, or the text of an item inside it.
+local function buttonName(button)
+  if nonEmpty(button.contentDescription) then return button.contentDescription end
+  for _, inner in ipairs(button:findAll({ visible = true }, 5)) do
+    if nonEmpty(inner.contentDescription) then return inner.contentDescription end
+    if nonEmpty(inner.text) then return inner.text end
   end
   return nil
 end
