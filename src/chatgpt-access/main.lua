@@ -1,7 +1,7 @@
 local manifest = {
   id = 'chatgpt-access',
   name = 'Accessible ChatGPT',
-  version = '2.5',
+  version = '2.6',
   author = 'Silak',
   description = 'ChatGPT with a screen reader: reads a whole answer at once in a window you can read by line, word and character, skips the buttons under an answer when swiping and puts them in its Actions menu, says You before your messages, describes or reads the text of pictures in the conversation, pages through the conversation, announces a finished answer and names the message field.',
   minApiVersion = 5,
@@ -142,7 +142,9 @@ local function readAnswer(copy)
     text = sf.clipboard.get()
     if text ~= nil and text ~= marker then break end
   end
-  sf.clipboard.set(before or '')
+  -- sf.clipboard.set can't empty the clipboard: it fails for an empty text. An empty clipboard
+  -- keeps the answer.
+  if before ~= nil and before ~= '' then sf.clipboard.set(before) end
   if text == nil or text == marker or text == '' then
     log('Copying the answer failed')
     sf.speak(tr('Could not read the answer'), { interrupt = true })
