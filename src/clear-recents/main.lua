@@ -1,9 +1,9 @@
 local manifest = {
   id = 'clear-recents',
   name = 'Clear recent apps',
-  version = '2.2',
+  version = '2.3',
   author = 'Silak',
-  description = 'On the recent apps screen, presses the button that clears all recent apps. Works with the HyperOS and OnePlus recent apps screens.',
+  description = 'On the recent apps screen, presses the button that clears all recent apps, on a two-finger triple tap and hold. Works with the HyperOS and OnePlus recent apps screens.',
   minApiVersion = 2,
   testedApiVersion = 5,
   apps = {
@@ -12,7 +12,7 @@ local manifest = {
   },
   permissions = { 'input', 'screen', 'actions', 'speech' },
   commands = {
-    { id = 'clear_all', title = 'Clear all recent apps' },
+    { id = 'clear_all', title = 'Clear all recent apps', gesture = 'twoFingerTripleTapAndHold' },
   },
 }
 

@@ -7,9 +7,9 @@ To use them, add this repository as a script source: in SandFly settings, go to 
 | Script | App | Does |
 |---|---|---|
 | `chatgpt-access.zip` | ChatGPT | Reads a whole answer at once in a window you can read by line, word and character, skips the buttons under an answer when swiping and puts them in its Actions menu, says You before your messages, describes or reads the text of pictures in the conversation, pages through the conversation, announces a finished answer and names the message field. |
-| `clear-notifications.zip` | Notification shade | A command that presses Clear all. On the lock screen, which has no such button, it dismisses the notifications one by one. |
+| `clear-notifications.zip` | Notification shade | Presses Clear all on a two-finger triple tap and hold. On the lock screen, which has no such button, it dismisses the notifications one by one. |
 | `call-volume.zip` | All apps | For Bluetooth headphones, where the speech of the screen reader can turn quiet in calls or right after the headphones connect. In calls it moves the call volume up and back a few seconds after the call starts, as the volume keys do by hand. Its command in the SandFly menu fixes it at any time: in a call the call volume, otherwise the volume of the screen reader. Logs the state of the sound in calls and when headphones connect or disconnect, for finding the cause. |
-| `clear-recents.zip` | Recent apps (POCO Launcher, OnePlus) | A command that clears all recent apps. |
+| `clear-recents.zip` | Recent apps (POCO Launcher, OnePlus) | Clears all recent apps on a two-finger triple tap and hold. |
 | `page-flip.zip` | All apps | Moves through a long list a screen at a time, as Jieshuo does, and reads the first new item. |
 | `power-menu.zip` | HyperOS and OnePlus power menus | One swipe of one finger, in the directions each menu gives. HyperOS: swipe up to power off, or down to restart. OnePlus: swipe up to restart, or down to power off. Both are also in the Actions menu of the slider. |
 | `telegram-voice.zip` | Telegram | The first gesture starts and locks a voice message, and the second sends it, with SandFly muted while the recording starts. |

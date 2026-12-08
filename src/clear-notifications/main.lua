@@ -1,15 +1,15 @@
 local manifest = {
   id = 'clear-notifications',
   name = 'Clear notifications',
-  version = '2.1',
+  version = '2.2',
   author = 'Silak',
-  description = 'In the notification shade, presses Clear all. On the lock screen, which has no such button, dismisses the notifications one by one.',
+  description = 'In the notification shade, presses Clear all on a two-finger triple tap and hold. On the lock screen, which has no such button, dismisses the notifications one by one.',
   minApiVersion = 2,
   testedApiVersion = 5,
   apps = { 'com.android.systemui' },
   permissions = { 'input', 'screen', 'actions', 'speech' },
   commands = {
-    { id = 'clear_all', title = 'Clear all notifications' },
+    { id = 'clear_all', title = 'Clear all notifications', gesture = 'twoFingerTripleTapAndHold' },
   },
 }
 
