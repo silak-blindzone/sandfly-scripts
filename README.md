@@ -13,11 +13,13 @@ To use them, add this repository as a script source: in SandFly settings, go to 
 | `page-flip.zip` | All apps | Moves through a long list a screen at a time, as Jieshuo does, and reads the first new item. |
 | `power-menu.zip` | HyperOS and OnePlus power menus | One swipe of one finger, in the directions each menu gives. HyperOS: swipe up to power off, or down to restart. OnePlus: swipe up to restart, or down to power off. Both are also in the Actions menu of the slider. |
 | `telegram-voice.zip` | Telegram | The first gesture starts and locks a voice message, and the second sends it, with SandFly muted while the recording starts. |
-| `translate-focused.zip` | All apps | Translates the focused text into the phone's language with Google Translate, as Instant Translate does in NVDA. |
+| `translate-focused.zip` | All apps | Reads the focused text in the target language chosen in SandFly using the configured translation service. If that fails, it sends the text to Google Translate for translation into the phone's language. |
 | `watch.zip` | All apps | Tells the time by vibration, or by haptic taps on phones that have them. One command can tell the time when the phone is locked and run another SandFly command, such as Lock or unlock touch, when it is unlocked. Ported from a Jieshuo plugin. |
 | `whatsapp-voice.zip` | WhatsApp | The first gesture starts and locks a voice message, and the second sends it, with SandFly muted while the recording starts. |
 | `wifi-tester.zip` | All apps | A tone whose pitch follows the Wi-Fi signal, to find the best spot. Ported from a Jieshuo plugin. |
-| `zedge-access.lua` | Zedge | Names on Play buttons, prices, one-step download of free items, named tabs, numbered wallpapers, collections, alarm settings and closing pop-ups. |
+| `zedge-access.zip` | Zedge | Names on Play buttons, prices, one-step download of free items, named tabs, numbered wallpapers, collections, alarm settings and closing pop-ups. |
+
+If you installed `zedge-access.lua`, select `zedge-access.zip` from the script source once to update to version 2.3 or later. SandFly checks the original file name for updates.
 
 Commands without a fixed gesture are assigned in SandFly's gesture settings, under **Gestures**, or for one app under **Gestures** > **Gestures in apps**.
 

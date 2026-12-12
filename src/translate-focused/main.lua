@@ -1,9 +1,9 @@
 local manifest = {
   id = 'translate-focused',
   name = 'Translate the focused text',
-  version = '3.1',
+  version = '3.2',
   author = 'Silak',
-  description = 'Translates the focused item\'s text into the phone\'s language with Google Translate (NVDA-style endpoint plus a PA endpoint fallback), and reads the translation. When Google can\'t be reached, it uses the service in SandFly\'s Translation settings. A name or number that can\'t be translated is read as it is.',
+  description = 'Translates the focused text using the service and target language in SandFly\'s Translation settings and reads the result. If that fails, the script sends the text to Google Translate to translate it into the phone\'s language.',
   minApiVersion = 2,
   testedApiVersion = 5,
   onDemand = true,

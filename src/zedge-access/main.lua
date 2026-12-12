@@ -1,7 +1,7 @@
 local manifest = {
   id = 'zedge-access',
   name = 'Accessible Zedge',
-  version = '2.2',
+  version = '2.3',
   author = 'Silak',
   description = 'Accessibility fixes for Zedge: names on Play buttons, prices of paid items, one-step download of free items, named tabs, numbered wallpapers, collections with their contents, alarm time, days and choices, credit offers, and closing Zedge pop-ups.',
   minApiVersion = 5,
@@ -24,18 +24,22 @@ local manifest = {
   },
 }
 
+local tr = sf._
+
 -- Tabs in search results, in the order Zedge shows them.
-local TAB_NAMES = { 'Wallpapers', 'Video wallpapers', 'Ringtones', 'Notification sounds', 'Collections' }
+local TAB_NAMES = {
+  tr('Wallpapers'), tr('Video wallpapers'), tr('Ringtones'), tr('Notification sounds'), tr('Collections'),
+}
 
 -- Days of the alarm, with the short names Zedge may use for them.
 local DAYS = {
-  monday = { 'Monday', 'Po', 'Mon' },
-  tuesday = { 'Tuesday', 'Ut', 'Tue' },
-  wednesday = { 'Wednesday', 'St', 'Wed' },
-  thursday = { 'Thursday', 'Št', 'Thu' },
-  friday = { 'Friday', 'Pi', 'Fri' },
-  saturday = { 'Saturday', 'So', 'Sat' },
-  sunday = { 'Sunday', 'Ne', 'Sun' },
+  monday = { tr('Monday'), 'Po', 'Mon' },
+  tuesday = { tr('Tuesday'), 'Ut', 'Tue' },
+  wednesday = { tr('Wednesday'), 'St', 'Wed' },
+  thursday = { tr('Thursday'), 'Št', 'Thu' },
+  friday = { tr('Friday'), 'Pi', 'Fri' },
+  saturday = { tr('Saturday'), 'So', 'Sat' },
+  sunday = { tr('Sunday'), 'Ne', 'Sun' },
 }
 
 -- Writes to the script's log, only with "Write to log" on.
@@ -68,13 +72,21 @@ local function textOf(item)
   return nil
 end
 
--- "Ƶ10" as "costs 10 credits".
+local function credits(amount)
+  return sf.ngettext('{amount} credit', '{amount} credits', tonumber(amount) or 0, { amount = amount })
+end
+
+local function results(count)
+  return sf.ngettext('{total} result', '{total} results', tonumber(count) or 0, { total = count })
+end
+
+-- Keep Zedge's number formatting even when the amount contains separators.
 local function priceText(pill)
   local t = textOf(pill)
   if t == nil then return nil end
   local n = t:match('[%d][%d%s,.]*')
   if n == nil then return nil end
-  return 'costs ' .. n .. ' credits'
+  return tr('costs {price}', { price = credits(n:gsub('%s+$', '')) })
 end
 
 local function priceIn(container)
@@ -167,7 +179,7 @@ local function describeFocus(item)
     local name, around = soundNear(item)
     if name == nil then return nil end
     local playing = around ~= nil and around:find({ id = 'progressBar', visible = true }) ~= nil
-    return say((playing and 'Stop ' or 'Play ') .. name)
+    return say(playing and tr('Stop {name}', { name = name }) or tr('Play {name}', { name = name }))
   end
 
   -- Sounds in lists: name, length, tags and price.
@@ -193,7 +205,7 @@ local function describeFocus(item)
         if child == item then break end
       end
     end
-    local parts = { 'Wallpaper ' .. index }
+    local parts = { tr('Wallpaper {number}', { number = index }) }
     local badge = item:find({ id = 'iconBadge' })
     if badge and badge.contentDescription then parts[#parts + 1] = badge.contentDescription end
     local price = priceIn(item)
@@ -207,18 +219,18 @@ local function describeFocus(item)
     local d = parent and parent.contentDescription
     if d ~= nil and d ~= '' then
       local price = priceIn(item)
-      return say(d .. ', wallpaper' .. (price and (', ' .. price) or ''))
+      return say(tr('{name}, wallpaper', { name = d }) .. (price and (', ' .. price) or ''))
     end
   end
 
   -- The Set button of a paid item says its price.
   if is(item, 'itemPageSetButton') and state.itemPrice then
-    return say('Set, ' .. state.itemPrice)
+    return say(tr('Set, {price}', { price = state.itemPrice }))
   end
 
   -- Collections in a list: name, what they hold, and who made them.
   if is(item, 'collectionItem') and item:find({ id = 'collectionName' }) then
-    local parts = { textOf(item:find({ id = 'collectionName' })) or item.contentDescription or 'Collection' }
+    local parts = { textOf(item:find({ id = 'collectionName' })) or item.contentDescription or tr('Collection') }
     local stats = item:find({ id = 'contentStats' })
     if stats then
       for _, child in ipairs(stats:children()) do
@@ -235,7 +247,7 @@ local function describeFocus(item)
   -- Search categories with their number of results.
   if is(item, 'searchItemContentType') and item.contentDescription then
     local count = textOf(item:find({ id = 'trailingCount' }))
-    if count then return say(item.contentDescription .. ', ' .. count .. ' results') end
+    if count then return say(item.contentDescription .. ', ' .. results(count)) end
     return nil
   end
 
@@ -251,15 +263,17 @@ local function describeFocus(item)
       end
     end
     if index == nil or tabs ~= #TAB_NAMES then return nil end
-    local text = TAB_NAMES[index] .. ', ' .. (item.contentDescription or '') .. ' results'
-    if not item.clickable then text = text .. ', selected' end
+    local text = TAB_NAMES[index]
+    local count = item.contentDescription
+    if count and count ~= '' then text = text .. ', ' .. results(count) end
+    if not item.clickable then text = text .. ', ' .. tr('selected') end
     return say(text)
   end
 
   -- Tabs at the top and bottom: the one shown says it is selected.
   if (idEnds(item, 'TabButton') or idStarts(item, 'bottomNavigationBar')) and not item.clickable then
     local label = textOf(item:find({ className = 'TextView' }))
-    if label then return say(label .. ', selected') end
+    if label then return say(label .. ', ' .. tr('selected')) end
   end
 
   -- Alarm days: the full day, and whether the alarm rings on it.
@@ -277,7 +291,7 @@ local function describeFocus(item)
     for i = 2, #day do
       if words[day[i]] then on = true end
     end
-    return say(day[1] .. (on and ', selected' or ', not selected'))
+    return say(day[1] .. ', ' .. (on and tr('selected') or tr('not selected')))
   end
 
   -- Alarm time wheels: hours or minutes, and which number is chosen.
@@ -290,8 +304,10 @@ local function describeFocus(item)
         for _, n in ipairs(w.hours) do if n.item == item then inHours = true end end
         local column = inHours and w.hours or w.minutes
         local selected = column.selected and column.selected.item == item
-        return say((inHours and 'Hours ' or 'Minutes ') .. textOf(item) .. (selected and ', selected' or '')
-          .. '. Use the action Set alarm time')
+        local params = { value = textOf(item) }
+        local label = inHours and tr('Hours {value}', params) or tr('Minutes {value}', params)
+        if selected then label = label .. ', ' .. tr('selected') end
+        return say(label .. '. ' .. tr('Use the action Set alarm time'))
       end
     end
   end
@@ -303,7 +319,8 @@ local function describeFocus(item)
     if #parts == 0 then return nil end
     local name = parts[1]
     local chosen = state.chosen[list] == name
-    return say(table.concat(parts, ', ') .. (chosen and ', selected' or ''))
+    if chosen then parts[#parts + 1] = tr('selected') end
+    return say(table.concat(parts, ', '))
   end
 
   -- Credit offers: the button together with the offer it belongs to.
@@ -325,9 +342,11 @@ local function describeFocus(item)
     end
     local extra = #rest > 0 and (', ' .. table.concat(rest, ', ')) or ''
     if own:match('€') or own:match('%$') then
-      return say('Buy ' .. (amount or '') .. ' credits for ' .. own .. extra)
+      local offerText = amount and tr('Buy {credits} for {price}', { credits = credits(amount), price = own })
+        or tr('Buy credits for {price}', { price = own })
+      return say(offerText .. extra)
     end
-    return say(own .. (amount and (', ' .. amount .. ' credits') or '') .. extra)
+    return say(own .. (amount and (', ' .. credits(amount)) or '') .. extra)
   end
   return nil
 end
@@ -380,7 +399,7 @@ sf.onClick(function(event)
   end
   if node:find({ textContains = 'Save to Media' }) ~= nil then
     log('Save to Media Folder tapped')
-    sf.setTimeout(function() sf.speak('Saved to device') end, 800)
+    sf.setTimeout(function() sf.speak(tr('Saved to device')) end, 800)
   end
 end)
 
@@ -388,19 +407,20 @@ end)
 local function download()
   local set = sf.screen.find('itemPageSetButton')
   if set == nil then
-    sf.speak('Open a ringtone or wallpaper first', { interrupt = true })
+    sf.speak(tr('Open a ringtone or wallpaper first'), { interrupt = true })
     return
   end
   if state.itemPrice then
     log('Download refused: ' .. state.itemPrice)
-    sf.speak('This item ' .. state.itemPrice .. '. Use the Set button to buy it.', { interrupt = true })
+    sf.speak(tr('This item {price}. Use the Set button to buy it.', { price = state.itemPrice }),
+      { interrupt = true })
     return
   end
   set:click()
   local label = sf.screen.waitFor({ textContains = 'Save to Media' }, 4000)
   if label == nil then
     log('Download: Save to Media Folder not found')
-    sf.speak('Could not find Save to Media Folder', { interrupt = true })
+    sf.speak(tr('Could not find Save to Media Folder'), { interrupt = true })
     return
   end
   local row = label:parent()
@@ -408,7 +428,7 @@ local function download()
   if not ok then ok = label:tap() end
   sf.sleep(800)
   log(ok and 'Download: saved' or 'Download: failed')
-  sf.speak(ok and 'Saved to device' or 'Saving failed', { interrupt = true })
+  sf.speak(ok and tr('Saved to device') or tr('Saving failed'), { interrupt = true })
 end
 
 -- Turns one wheel of the alarm time to a number, checking after each turn.
@@ -434,10 +454,10 @@ end
 
 local function setAlarmTime()
   if sf.screen.find('onboardingTimePicker') == nil then
-    sf.speak('Open the alarm time first', { interrupt = true })
+    sf.speak(tr('Open the alarm time first'), { interrupt = true })
     return
   end
-  local answer = sf.ui.prompt('Alarm time', { hint = 'Hours and minutes, for example 07:30' })
+  local answer = sf.ui.prompt(tr('Alarm time'), { hint = tr('Hours and minutes, for example 07:30') })
   if answer == nil then return end
   local h, m = answer:match('^%s*(%d%d?)%s*[:.%s]%s*(%d%d?)%s*$')
   if h == nil then
@@ -446,7 +466,7 @@ local function setAlarmTime()
   end
   h, m = tonumber(h), tonumber(m)
   if h == nil or m == nil or h > 23 or m > 59 then
-    sf.speak('Write the time as hours and minutes, for example 07:30', { interrupt = true })
+    sf.speak(tr('Write the time as hours and minutes, for example 07:30'), { interrupt = true })
     return
   end
   local ok = turnWheel('hours', h, 24) and turnWheel('minutes', m, 60)
@@ -455,10 +475,10 @@ local function setAlarmTime()
   if ok and w then
     local text = string.format('%02d:%02d', w.hours.selected.value, w.minutes.selected.value)
     log('Alarm time set to ' .. text)
-    sf.speak('Alarm time ' .. text, { interrupt = true })
+    sf.speak(tr('Alarm time {time}', { time = text }), { interrupt = true })
   else
     log('Alarm time: could not set ' .. answer)
-    sf.speak('Could not set the time', { interrupt = true })
+    sf.speak(tr('Could not set the time'), { interrupt = true })
   end
 end
 
@@ -468,10 +488,10 @@ sf.onCommand('alarmTime', function() setAlarmTime() end)
 sf.onActions(function()
   local actions = {}
   if state.onItemPage and not state.itemPrice then
-    actions[#actions + 1] = { title = 'Download to device', first = true, run = download }
+    actions[#actions + 1] = { title = tr('Download to device'), first = true, run = download }
   end
   if state.timePicker then
-    actions[#actions + 1] = { title = 'Set alarm time', first = true, run = setAlarmTime }
+    actions[#actions + 1] = { title = tr('Set alarm time'), first = true, run = setAlarmTime }
   end
   if #actions > 0 then return actions end
   return nil
@@ -505,7 +525,7 @@ local function checkScreen()
   if dismiss ~= nil then
     if not dismiss:click() then dismiss:tap() end
     log('Closed a Zedge promotion')
-    sf.speak('Closed Zedge pop-up')
+    sf.speak(tr('Closed Zedge pop-up'))
     return
   end
 
@@ -516,7 +536,7 @@ local function checkScreen()
     if close ~= nil then
       if not close:click() then close:tap() end
       log('Closed the rating prompt')
-      sf.speak('Closed rating prompt')
+      sf.speak(tr('Closed rating prompt'))
     end
     return
   end

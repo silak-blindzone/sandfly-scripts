@@ -35,7 +35,7 @@ except FileNotFoundError:
     sys.exit(0)
 
 STR = r"'((?:[^'\\]|\\.)*)'"
-used = set(re.findall(r"\btr\(" + STR, src))
+used = set(re.findall(r"\b(?:tr|sf\.ngettext)\(" + STR, src))
 manifest = set(re.findall(r"\b(?:name|title|summary|label|description) = " + STR, manifest_part))
 wanted = {s.replace("\\'", "'") for s in used | manifest}
 missing = [s for s in sorted(wanted) if s not in loc]

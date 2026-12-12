@@ -1,6 +1,6 @@
 {
   "Translate the focused text": "Preložiť zameraný text",
-  "Translates the focused item's text into the phone's language with Google Translate, as Instant Translate does in NVDA, and reads the translation. When Google can't be reached, it uses the service in SandFly's Translation settings. A name or number that can't be translated is read as it is.": "Preloží text zameraného prvku do jazyka telefónu cez Google Prekladač, ako Instant Translate v NVDA, a prečíta preklad. Keď Google nejde, použije službu z nastavení Preklad v SandFly. Názov alebo číslo, ktoré sa preložiť nedá, prečíta tak, ako je.",
+  "Translates the focused text using the service and target language in SandFly's Translation settings and reads the result. If that fails, the script sends the text to Google Translate to translate it into the phone's language.": "Preloží zameraný text a prečíta výsledok. Použije službu a cieľový jazyk z nastavení prekladu v SandFly. Ak sa preklad nepodarí, skript odošle text do Prekladača Google na preklad do jazyka telefónu.",
   "Language detection is still downloading. Try again in a moment.": "Rozpoznávanie jazyka sa ešte sťahuje, skús o chvíľu.",
   "The translation service can't be reached.": "Služba prekladu nie je dostupná.",
   "The translation service isn't set up.": "Služba prekladu nie je nastavená.",
